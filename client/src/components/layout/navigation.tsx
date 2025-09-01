@@ -15,6 +15,7 @@ const Navigation = () => {
     { href: "/interview", label: "Interview Me" },
     { href: "/non-technical", label: "Non-Technical" },
     { href: "/beliefs", label: "My Beliefs" },
+    { href: "/about-me", label: "About Me" },
   ];
 
   return (

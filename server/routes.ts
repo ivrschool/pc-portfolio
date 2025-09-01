@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { insertChatSessionSchema } from "@shared/schema";
 import { spawn } from "child_process";
 import path from "path";
+import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // GitHub API routes
@@ -159,6 +160,132 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(skillCategories);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch skills" });
+    }
+  });
+
+  // About Me endpoints
+  app.get("/api/about-me/sections", async (req, res) => {
+    try {
+      const sections = await storage.getAboutMeSections();
+      res.json(sections);
+    } catch (error) {
+      console.error("Error fetching about me sections:", error);
+      res.status(500).json({ error: "Failed to fetch about me sections" });
+    }
+  });
+
+  app.get("/api/about-me/content", async (req, res) => {
+    try {
+      const sectionId = req.query.sectionId as string;
+      const content = await storage.getAboutMeContent(sectionId);
+      res.json(content);
+    } catch (error) {
+      console.error("Error fetching about me content:", error);
+      res.status(500).json({ error: "Failed to fetch about me content" });
+    }
+  });
+
+  app.get("/api/about-me/images", async (req, res) => {
+    try {
+      const contentId = req.query.contentId as string;
+      const sectionId = req.query.sectionId as string;
+      const images = await storage.getAboutMeImages(contentId, sectionId);
+      res.json(images);
+    } catch (error) {
+      console.error("Error fetching about me images:", error);
+      res.status(500).json({ error: "Failed to fetch about me images" });
+    }
+  });
+
+  app.get("/api/about-me/quotes", async (req, res) => {
+    try {
+      const quotes = await storage.getAboutMeQuotes();
+      res.json(quotes);
+    } catch (error) {
+      console.error("Error fetching about me quotes:", error);
+      res.status(500).json({ error: "Failed to fetch about me quotes" });
+    }
+  });
+
+  // Object Storage endpoints for image uploads
+  app.get("/public-objects/:filePath(*)", async (req, res) => {
+    const filePath = req.params.filePath;
+    const objectStorageService = new ObjectStorageService();
+    try {
+      const file = await objectStorageService.searchPublicObject(filePath);
+      if (!file) {
+        return res.status(404).json({ error: "File not found" });
+      }
+      objectStorageService.downloadObject(file, res);
+    } catch (error) {
+      console.error("Error searching for public object:", error);
+      return res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.get("/objects/:objectPath(*)", async (req, res) => {
+    const objectStorageService = new ObjectStorageService();
+    try {
+      const objectFile = await objectStorageService.getObjectEntityFile(
+        req.path,
+      );
+      objectStorageService.downloadObject(objectFile, res);
+    } catch (error) {
+      console.error("Error checking object access:", error);
+      if (error instanceof ObjectNotFoundError) {
+        return res.sendStatus(404);
+      }
+      return res.sendStatus(500);
+    }
+  });
+
+  app.post("/api/objects/upload", async (req, res) => {
+    const objectStorageService = new ObjectStorageService();
+    try {
+      const uploadURL = await objectStorageService.getObjectEntityUploadURL();
+      res.json({ uploadURL });
+    } catch (error) {
+      console.error("Error getting upload URL:", error);
+      res.status(500).json({ error: "Failed to get upload URL" });
+    }
+  });
+
+  app.put("/api/about-me/images", async (req, res) => {
+    if (!req.body.imageURL) {
+      return res.status(400).json({ error: "imageURL is required" });
+    }
+
+    try {
+      const objectStorageService = new ObjectStorageService();
+      const objectPath = objectStorageService.normalizeObjectEntityPath(
+        req.body.imageURL,
+      );
+
+      // Create the image record in database
+      const imageData = {
+        imageUrl: objectPath,
+        title: req.body.title || null,
+        description: req.body.description || null,
+        altText: req.body.altText || null,
+        caption: req.body.caption || null,
+        year: req.body.year || null,
+        location: req.body.location || null,
+        contentId: req.body.contentId || null,
+        sectionId: req.body.sectionId || null,
+        isProfileImage: req.body.isProfileImage || false,
+        isPrimary: req.body.isPrimary || false,
+        sortOrder: req.body.sortOrder || 0,
+      };
+
+      const savedImage = await storage.createAboutMeImage(imageData);
+
+      res.status(200).json({
+        objectPath: objectPath,
+        image: savedImage,
+      });
+    } catch (error) {
+      console.error("Error saving image:", error);
+      res.status(500).json({ error: "Internal server error" });
     }
   });
 

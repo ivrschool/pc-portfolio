@@ -181,6 +181,70 @@ export const nonTechnicalSkills = pgTable("non_technical_skills", {
   sortOrder: integer("sort_order").default(0),
 });
 
+// About Me Sections
+export const aboutMeSections = pgTable("about_me_sections", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: varchar("title").notNull(),
+  slug: varchar("slug").notNull().unique(),
+  description: text("description"),
+  icon: varchar("icon"),
+  sortOrder: integer("sort_order").default(0),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// About Me Content
+export const aboutMeContent = pgTable("about_me_content", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  sectionId: varchar("section_id").notNull().references(() => aboutMeSections.id, { onDelete: "cascade" }),
+  title: varchar("title"),
+  content: text("content").notNull(),
+  imageUrl: varchar("image_url"),
+  videoUrl: varchar("video_url"),
+  type: varchar("type").default("story"), // story, milestone, reflection, quote, memory
+  emotionalTone: varchar("emotional_tone"), // happy, challenging, inspiring, nostalgic, proud
+  timeframe: varchar("timeframe"), // childhood, teenage, college, early-career, recent
+  tags: jsonb("tags"), // Array of strings for categorization
+  isPrivate: boolean("is_private").default(false),
+  isActive: boolean("is_active").default(true),
+  sortOrder: integer("sort_order").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// About Me Images (for photo galleries, childhood photos, etc.)
+export const aboutMeImages = pgTable("about_me_images", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  contentId: varchar("content_id").references(() => aboutMeContent.id, { onDelete: "cascade" }),
+  sectionId: varchar("section_id").references(() => aboutMeSections.id, { onDelete: "cascade" }),
+  title: varchar("title"),
+  description: text("description"),
+  imageUrl: varchar("image_url").notNull(),
+  altText: varchar("alt_text"),
+  caption: text("caption"),
+  year: varchar("year"),
+  location: varchar("location"),
+  isProfileImage: boolean("is_profile_image").default(false),
+  isPrimary: boolean("is_primary").default(false),
+  sortOrder: integer("sort_order").default(0),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// About Me Quotes/Beliefs (specific to personal philosophy)
+export const aboutMeQuotes = pgTable("about_me_quotes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  quote: text("quote").notNull(),
+  context: text("context"), // When/why this became important to them
+  author: varchar("author"), // If it's from someone else, or "Personal Belief"
+  category: varchar("category"), // life, work, relationships, growth, etc.
+  significance: text("significance"), // Why this quote/belief is important
+  learnedFrom: text("learned_from"), // What experience taught them this
+  isActive: boolean("is_active").default(true),
+  sortOrder: integer("sort_order").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Existing tables (kept for compatibility)
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -286,6 +350,30 @@ export const nonTechnicalSkillsRelations = relations(nonTechnicalSkills, ({ one 
   }),
 }));
 
+export const aboutMeSectionsRelations = relations(aboutMeSections, ({ many }) => ({
+  content: many(aboutMeContent),
+  images: many(aboutMeImages),
+}));
+
+export const aboutMeContentRelations = relations(aboutMeContent, ({ one, many }) => ({
+  section: one(aboutMeSections, {
+    fields: [aboutMeContent.sectionId],
+    references: [aboutMeSections.id],
+  }),
+  images: many(aboutMeImages),
+}));
+
+export const aboutMeImagesRelations = relations(aboutMeImages, ({ one }) => ({
+  content: one(aboutMeContent, {
+    fields: [aboutMeImages.contentId],
+    references: [aboutMeContent.id],
+  }),
+  section: one(aboutMeSections, {
+    fields: [aboutMeImages.sectionId],
+    references: [aboutMeSections.id],
+  }),
+}));
+
 // Insert schemas for new tables
 export const insertPersonalInfoSchema = createInsertSchema(personalInfo).omit({
   id: true,
@@ -347,6 +435,28 @@ export const insertNonTechnicalCapabilitySchema = createInsertSchema(nonTechnica
 
 export const insertNonTechnicalSkillSchema = createInsertSchema(nonTechnicalSkills).omit({
   id: true,
+});
+
+// About Me insert schemas
+export const insertAboutMeSectionSchema = createInsertSchema(aboutMeSections).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertAboutMeContentSchema = createInsertSchema(aboutMeContent).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertAboutMeImageSchema = createInsertSchema(aboutMeImages).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertAboutMeQuoteSchema = createInsertSchema(aboutMeQuotes).omit({
+  id: true,
+  createdAt: true,
 });
 
 // Existing insert schemas
@@ -463,4 +573,28 @@ export interface SkillCategoryWithSkills extends SkillCategory {
 
 export interface NonTechnicalCapabilityWithSkills extends NonTechnicalCapability {
   skills: NonTechnicalSkill[];
+}
+
+// About Me types
+export type AboutMeSection = typeof aboutMeSections.$inferSelect;
+export type InsertAboutMeSection = z.infer<typeof insertAboutMeSectionSchema>;
+
+export type AboutMeContent = typeof aboutMeContent.$inferSelect;
+export type InsertAboutMeContent = z.infer<typeof insertAboutMeContentSchema>;
+
+export type AboutMeImage = typeof aboutMeImages.$inferSelect;
+export type InsertAboutMeImage = z.infer<typeof insertAboutMeImageSchema>;
+
+export type AboutMeQuote = typeof aboutMeQuotes.$inferSelect;
+export type InsertAboutMeQuote = z.infer<typeof insertAboutMeQuoteSchema>;
+
+// Extended About Me types with relations
+export interface AboutMeSectionWithContent extends AboutMeSection {
+  content: AboutMeContent[];
+  images: AboutMeImage[];
+}
+
+export interface AboutMeContentWithImages extends AboutMeContent {
+  images: AboutMeImage[];
+  section: AboutMeSection;
 }

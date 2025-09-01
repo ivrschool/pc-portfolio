@@ -40,6 +40,16 @@ import {
   type NonTechnicalSkill,
   type InsertNonTechnicalSkill,
   type NonTechnicalCapabilityWithSkills,
+  type AboutMeSection,
+  type InsertAboutMeSection,
+  type AboutMeContent,
+  type InsertAboutMeContent,
+  type AboutMeImage,
+  type InsertAboutMeImage,
+  type AboutMeQuote,
+  type InsertAboutMeQuote,
+  type AboutMeSectionWithContent,
+  type AboutMeContentWithImages,
   users, 
   chatSessions, 
   githubStats, 
@@ -57,11 +67,15 @@ import {
   awards,
   beliefs,
   nonTechnicalCapabilities,
-  nonTechnicalSkills
+  nonTechnicalSkills,
+  aboutMeSections,
+  aboutMeContent,
+  aboutMeImages,
+  aboutMeQuotes
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { db } from "./db";
-import { eq, asc, desc } from "drizzle-orm";
+import { eq, asc, desc, and } from "drizzle-orm";
 
 export interface IStorage {
   // User operations
@@ -158,6 +172,27 @@ export interface IStorage {
   createNonTechnicalSkill(skill: InsertNonTechnicalSkill): Promise<NonTechnicalSkill>;
   updateNonTechnicalSkill(id: string, skill: Partial<InsertNonTechnicalSkill>): Promise<NonTechnicalSkill | undefined>;
   deleteNonTechnicalSkill(id: string): Promise<boolean>;
+
+  // About Me operations
+  getAboutMeSections(): Promise<AboutMeSectionWithContent[]>;
+  createAboutMeSection(section: InsertAboutMeSection): Promise<AboutMeSection>;
+  updateAboutMeSection(id: string, section: Partial<InsertAboutMeSection>): Promise<AboutMeSection | undefined>;
+  deleteAboutMeSection(id: string): Promise<boolean>;
+
+  getAboutMeContent(sectionId?: string): Promise<AboutMeContentWithImages[]>;
+  createAboutMeContent(content: InsertAboutMeContent): Promise<AboutMeContent>;
+  updateAboutMeContent(id: string, content: Partial<InsertAboutMeContent>): Promise<AboutMeContent | undefined>;
+  deleteAboutMeContent(id: string): Promise<boolean>;
+
+  getAboutMeImages(contentId?: string, sectionId?: string): Promise<AboutMeImage[]>;
+  createAboutMeImage(image: InsertAboutMeImage): Promise<AboutMeImage>;
+  updateAboutMeImage(id: string, image: Partial<InsertAboutMeImage>): Promise<AboutMeImage | undefined>;
+  deleteAboutMeImage(id: string): Promise<boolean>;
+
+  getAboutMeQuotes(): Promise<AboutMeQuote[]>;
+  createAboutMeQuote(quote: InsertAboutMeQuote): Promise<AboutMeQuote>;
+  updateAboutMeQuote(id: string, quote: Partial<InsertAboutMeQuote>): Promise<AboutMeQuote | undefined>;
+  deleteAboutMeQuote(id: string): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -814,6 +849,209 @@ export class DatabaseStorage implements IStorage {
       .delete(nonTechnicalSkills)
       .where(eq(nonTechnicalSkills.id, id));
     return result.rowCount > 0;
+  }
+
+  // About Me operations
+  async getAboutMeSections(): Promise<AboutMeSectionWithContent[]> {
+    try {
+      const sections = await db.query.aboutMeSections.findMany({
+        where: eq(aboutMeSections.isActive, true),
+        orderBy: [asc(aboutMeSections.sortOrder), asc(aboutMeSections.title)],
+        with: {
+          content: {
+            where: eq(aboutMeContent.isActive, true),
+            orderBy: [asc(aboutMeContent.sortOrder), asc(aboutMeContent.createdAt)],
+            with: {
+              images: {
+                where: eq(aboutMeImages.isActive, true),
+                orderBy: [asc(aboutMeImages.sortOrder)],
+              },
+            },
+          },
+          images: {
+            where: eq(aboutMeImages.isActive, true),
+            orderBy: [asc(aboutMeImages.sortOrder)],
+          },
+        },
+      });
+      return sections;
+    } catch (error) {
+      console.error("Error fetching about me sections:", error);
+      return [];
+    }
+  }
+
+  async createAboutMeSection(section: InsertAboutMeSection): Promise<AboutMeSection> {
+    const [newSection] = await db.insert(aboutMeSections).values(section).returning();
+    return newSection;
+  }
+
+  async updateAboutMeSection(id: string, section: Partial<InsertAboutMeSection>): Promise<AboutMeSection | undefined> {
+    try {
+      const [updated] = await db
+        .update(aboutMeSections)
+        .set(section)
+        .where(eq(aboutMeSections.id, id))
+        .returning();
+      return updated;
+    } catch (error) {
+      console.error("Error updating about me section:", error);
+      return undefined;
+    }
+  }
+
+  async deleteAboutMeSection(id: string): Promise<boolean> {
+    try {
+      await db.delete(aboutMeSections).where(eq(aboutMeSections.id, id));
+      return true;
+    } catch (error) {
+      console.error("Error deleting about me section:", error);
+      return false;
+    }
+  }
+
+  async getAboutMeContent(sectionId?: string): Promise<AboutMeContentWithImages[]> {
+    try {
+      const whereClause = sectionId
+        ? and(eq(aboutMeContent.sectionId, sectionId), eq(aboutMeContent.isActive, true))
+        : eq(aboutMeContent.isActive, true);
+
+      const content = await db.query.aboutMeContent.findMany({
+        where: whereClause,
+        orderBy: [asc(aboutMeContent.sortOrder), asc(aboutMeContent.createdAt)],
+        with: {
+          images: {
+            where: eq(aboutMeImages.isActive, true),
+            orderBy: [asc(aboutMeImages.sortOrder)],
+          },
+          section: true,
+        },
+      });
+      return content;
+    } catch (error) {
+      console.error("Error fetching about me content:", error);
+      return [];
+    }
+  }
+
+  async createAboutMeContent(content: InsertAboutMeContent): Promise<AboutMeContent> {
+    const [newContent] = await db.insert(aboutMeContent).values(content).returning();
+    return newContent;
+  }
+
+  async updateAboutMeContent(id: string, content: Partial<InsertAboutMeContent>): Promise<AboutMeContent | undefined> {
+    try {
+      const [updated] = await db
+        .update(aboutMeContent)
+        .set({ ...content, updatedAt: new Date() })
+        .where(eq(aboutMeContent.id, id))
+        .returning();
+      return updated;
+    } catch (error) {
+      console.error("Error updating about me content:", error);
+      return undefined;
+    }
+  }
+
+  async deleteAboutMeContent(id: string): Promise<boolean> {
+    try {
+      await db.delete(aboutMeContent).where(eq(aboutMeContent.id, id));
+      return true;
+    } catch (error) {
+      console.error("Error deleting about me content:", error);
+      return false;
+    }
+  }
+
+  async getAboutMeImages(contentId?: string, sectionId?: string): Promise<AboutMeImage[]> {
+    try {
+      let whereClause = eq(aboutMeImages.isActive, true);
+
+      if (contentId) {
+        whereClause = and(whereClause, eq(aboutMeImages.contentId, contentId));
+      }
+      if (sectionId) {
+        whereClause = and(whereClause, eq(aboutMeImages.sectionId, sectionId));
+      }
+
+      const images = await db.select().from(aboutMeImages)
+        .where(whereClause)
+        .orderBy(asc(aboutMeImages.sortOrder), asc(aboutMeImages.createdAt));
+      return images;
+    } catch (error) {
+      console.error("Error fetching about me images:", error);
+      return [];
+    }
+  }
+
+  async createAboutMeImage(image: InsertAboutMeImage): Promise<AboutMeImage> {
+    const [newImage] = await db.insert(aboutMeImages).values(image).returning();
+    return newImage;
+  }
+
+  async updateAboutMeImage(id: string, image: Partial<InsertAboutMeImage>): Promise<AboutMeImage | undefined> {
+    try {
+      const [updated] = await db
+        .update(aboutMeImages)
+        .set(image)
+        .where(eq(aboutMeImages.id, id))
+        .returning();
+      return updated;
+    } catch (error) {
+      console.error("Error updating about me image:", error);
+      return undefined;
+    }
+  }
+
+  async deleteAboutMeImage(id: string): Promise<boolean> {
+    try {
+      await db.delete(aboutMeImages).where(eq(aboutMeImages.id, id));
+      return true;
+    } catch (error) {
+      console.error("Error deleting about me image:", error);
+      return false;
+    }
+  }
+
+  async getAboutMeQuotes(): Promise<AboutMeQuote[]> {
+    try {
+      const quotes = await db.select().from(aboutMeQuotes)
+        .where(eq(aboutMeQuotes.isActive, true))
+        .orderBy(asc(aboutMeQuotes.sortOrder), asc(aboutMeQuotes.createdAt));
+      return quotes;
+    } catch (error) {
+      console.error("Error fetching about me quotes:", error);
+      return [];
+    }
+  }
+
+  async createAboutMeQuote(quote: InsertAboutMeQuote): Promise<AboutMeQuote> {
+    const [newQuote] = await db.insert(aboutMeQuotes).values(quote).returning();
+    return newQuote;
+  }
+
+  async updateAboutMeQuote(id: string, quote: Partial<InsertAboutMeQuote>): Promise<AboutMeQuote | undefined> {
+    try {
+      const [updated] = await db
+        .update(aboutMeQuotes)
+        .set(quote)
+        .where(eq(aboutMeQuotes.id, id))
+        .returning();
+      return updated;
+    } catch (error) {
+      console.error("Error updating about me quote:", error);
+      return undefined;
+    }
+  }
+
+  async deleteAboutMeQuote(id: string): Promise<boolean> {
+    try {
+      await db.delete(aboutMeQuotes).where(eq(aboutMeQuotes.id, id));
+      return true;
+    } catch (error) {
+      console.error("Error deleting about me quote:", error);
+      return false;
+    }
   }
 }
 

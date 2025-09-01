@@ -11,6 +11,7 @@ import GitHub from "@/pages/github";
 import Interview from "@/pages/interview";
 import NonTechnical from "./pages/non-technical";
 import Beliefs from "./pages/beliefs";
+import AboutMe from "./pages/about-me";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -25,6 +26,7 @@ function Router() {
           <Route path="/interview" component={Interview} />
           <Route path="/non-technical" component={NonTechnical} />
           <Route path="/beliefs" component={Beliefs} />
+          <Route path="/about-me" component={AboutMe} />
           <Route component={NotFound} />
         </Switch>
       </main>
