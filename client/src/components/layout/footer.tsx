@@ -1,6 +1,7 @@
 import { Link } from "wouter";
 import { Mail, Phone, MapPin, Linkedin, Github } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { AdminLogin } from "@/components/admin/AdminLogin";
 
 const Footer = () => {
   return (
@@ -88,9 +89,16 @@ const Footer = () => {
           </div>
         </div>
         
-        <div className="border-t border-border mt-8 pt-8 text-center text-muted-foreground">
-          <p>&copy; 2025 Pankaj Kumar. Built with modern web technologies and AI-powered features.</p>
-          <p className="text-sm mt-2">Portfolio powered by Agentic RAG • MCP Protocol Compatible</p>
+        <div className="border-t border-border mt-8 pt-8">
+          <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div className="text-center sm:text-left text-muted-foreground">
+              <p>&copy; 2025 Pankaj Kumar. Built with modern web technologies and AI-powered features.</p>
+              <p className="text-sm mt-2">Portfolio powered by Agentic RAG • MCP Protocol Compatible</p>
+            </div>
+            <div className="flex-shrink-0">
+              <AdminLogin />
+            </div>
+          </div>
         </div>
       </div>
     </footer>
