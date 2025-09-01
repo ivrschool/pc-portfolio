@@ -5,6 +5,7 @@ import { insertChatSessionSchema } from "@shared/schema";
 import { spawn } from "child_process";
 import path from "path";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
+import { MailService } from "@sendgrid/mail";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // GitHub API routes
@@ -286,6 +287,59 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error saving image:", error);
       res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Contact form endpoint
+  app.post("/api/contact", async (req, res) => {
+    try {
+      const { name, email, subject, message, attachmentUrl } = req.body;
+
+      if (!name || !email || !message) {
+        return res.status(400).json({ error: "Name, email, and message are required" });
+      }
+
+      // Initialize SendGrid
+      const mailService = new MailService();
+      mailService.setApiKey(process.env.SENDGRID_API_KEY!);
+
+      // Create email content
+      let emailContent = `
+        New contact form submission:
+        
+        Name: ${name}
+        Email: ${email}
+        ${subject ? `Subject: ${subject}` : ''}
+        
+        Message:
+        ${message}
+      `;
+
+      if (attachmentUrl) {
+        emailContent += `\n\nAttachment: ${attachmentUrl}`;
+      }
+
+      const emailData = {
+        to: email, // This should be your email address where you want to receive contact form submissions
+        from: "noreply@your-domain.com", // This should be a verified sender in SendGrid
+        subject: subject ? `Contact Form: ${subject}` : "New Contact Form Submission",
+        text: emailContent,
+        html: emailContent.replace(/\n/g, '<br>'),
+      };
+
+      await mailService.send(emailData);
+
+      res.json({ 
+        success: true, 
+        message: "Email sent successfully" 
+      });
+
+    } catch (error) {
+      console.error("Error sending email:", error);
+      res.status(500).json({ 
+        error: "Failed to send email",
+        details: error instanceof Error ? error.message : "Unknown error"
+      });
     }
   });
 
