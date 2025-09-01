@@ -1,0 +1,186 @@
+{
+  "personal_info": {
+    "name": "Pankaj Kumar",
+    "title": "AI Delivery Manager",
+    "email": "chandravanshi.pankaj@gmail.com",
+    "phone": "+91-7277467815",
+    "linkedin": "chandravanshi-pankaj",
+    "github": "ivrschool",
+    "medium": "fundamentals of AI",
+    "location": "Remote, India"
+  },
+  "education": [
+    {
+      "institution": "IIT Guwahati",
+      "degree": "Bachelor of Technology",
+      "completion": "May 2020",
+      "location": "Guwahati, India",
+      "cgpa": "7.87/10.0"
+    },
+    {
+      "institution": "St. Xavier's Jr./Sr. School",
+      "degree": "Intermediate of Science (10+2)",
+      "completion": "April 2015",
+      "board": "CBSE, India",
+      "percentage": "93.0/100.0"
+    },
+    {
+      "institution": "St. Xavier's Jr./Sr. School",
+      "degree": "Matriculation Certificate",
+      "completion": "April 2013",
+      "board": "CBSE, India",
+      "cgpa": "10/10"
+    }
+  ],
+  "experience": [
+    {
+      "company": "TURING",
+      "position": "AI Delivery Manager",
+      "duration": "Sept 2022 - May 2025",
+      "type": "Full Time",
+      "location": "Remote",
+      "responsibilities": [
+        "Delivered 100k+ post training coding dataset to major AI labs: Meta, OpenAI and Google",
+        "Led large-scale teams of 300+ developers to improve LLaMA4's coding capabilities in more than 10 programming languages through RLHF and SFT prompt engineering and data annotation",
+        "Managed strategic client communications in a fast-paced, high-volume project environment",
+        "Developed and deployed quality control tools, including a duplicate task checker and an AI-powered auto-reviewer",
+        "Reduced data wastage from 40% to 20% and increased quality review coverage from 35% to 100%",
+        "Led the turnaround of LLaMA4-RLHF-Coding and Pretrain-Benchmarking projects, achieving over 100% profit in RLHF and 50% in benchmarking",
+        "Rapidly scaled teams from 50 to over 250 members in under a week"
+      ]
+    },
+    {
+      "company": "TURING",
+      "position": "Team Lead | Senior Python Developer",
+      "duration": "May 2024 - Sept 2024",
+      "client": "Meta",
+      "responsibilities": [
+        "Lead a team of 18 developers",
+        "Ensured high quality data calibration with Meta to improve coding capability of Llama3.2 in its POC stage"
+      ]
+    },
+    {
+      "company": "TURING",
+      "position": "Pod Lead | Python Developer",
+      "duration": "Feb 2023 - May 2024",
+      "client": "OpenAI",
+      "responsibilities": [
+        "Led a team of 7 prompt engineers",
+        "Ensuring high-quality review and testing of codes before using it to improve ChatGPT-4.5 coding capability"
+      ]
+    },
+    {
+      "company": "TURING",
+      "position": "Prompt Engineer | Python Developer",
+      "duration": "Sep 2022 - Jan 2023",
+      "client": "OpenAI",
+      "responsibilities": [
+        "Prompt engineered thousands of high quality coding dataset for ChatGPT3.5, 4.0, 4.5 & 4o in RLHF, SFT, function/tool calling pipelines"
+      ]
+    },
+    {
+      "company": "VALUENCE TECHNOLOGIES",
+      "position": "AI Software Engineer",
+      "duration": "Sept 2022 - Feb 2024 (Freelancer), Aug 2020 - Sept 2022 (Full Time)",
+      "location": "Remote",
+      "responsibilities": [
+        "R&D, implemented RAG, Prompt Engineering, finetuning/training custom Japanese GPT model on AWS",
+        "Integrated ChatGPT API into Keiko AI chatbot for improved response times and accuracy"
+      ]
+    },
+    {
+      "company": "NATIONAL TSING HUA UNIVERSITY",
+      "position": "AI Research Intern",
+      "duration": "June 2019 – July 2019",
+      "location": "Hsinchu, Taiwan",
+      "responsibilities": [
+        "Studied and carried out research work in the domain of image aesthetic assessment using large neural networks"
+      ]
+    }
+  ],
+  "skills": {
+    "technology": [
+      "Python",
+      "C++",
+      "GPT",
+      "LangGraph",
+      "LangChain",
+      "RAG",
+      "MCP",
+      "A2A",
+      "ACP",
+      "PyTorch",
+      "TensorFlow",
+      "SkLearn",
+      "FastAPI",
+      "Flask",
+      "MySQL",
+      "AWS",
+      "SageMaker",
+      "Docker"
+    ],
+    "interpersonal": [
+      "Leadership",
+      "Positive attitude"
+    ],
+    "languages": [
+      "Hindi",
+      "English",
+      "Japanese (Basic)"
+    ]
+  },
+  "coursework": [
+    "MCP and A2A, ACP, LangChain",
+    "RAG, Agentic RAG, Collosal-AI",
+    "Prompt Engineering",
+    "AWS-SageMaker, AWS Lambda",
+    "NLP with transformers",
+    "Designing RESTful APIs",
+    "DevOps Beginners to advanced",
+    "Data Structure and Algorithms",
+    "IBM Data Science Professional",
+    "Deep Learning Specialization",
+    "Data Processing and Visualization"
+  ],
+  "awards": [
+    {
+      "year": "2019",
+      "award": "Finalist - AI Hackathon",
+      "organization": "C-DAC Pune, Nvidia, and ATOS"
+    },
+    {
+      "year": "2019",
+      "award": "1st/30 - Global Affairs and Science Engagement (GASE) Summer Program",
+      "organization": "Ministry of Science and Technology (MOST) Popular Award"
+    }
+  ],
+  "specializations": [
+    {
+      "area": "Prompt Engineering/Context Engineering",
+      "description": "Advanced prompt optimization for LLMs with proven results in production environments",
+      "achievements": [
+        "Designed prompts for ChatGPT 3.5, 4.0, 4.5 & 4o across RLHF and SFT pipelines",
+        "Created thousands of high-quality coding datasets for OpenAI",
+        "Specialized in function/tool calling prompt optimization"
+      ]
+    },
+    {
+      "area": "ML/AI Software Engineering",
+      "description": "Full-stack AI application development with scalable architectures",
+      "achievements": [
+        "Production-ready AI systems using FastAPI and Flask",
+        "AWS SageMaker deployment and optimization",
+        "Custom neural network architectures with PyTorch"
+      ]
+    },
+    {
+      "area": "AI Team Leadership",
+      "description": "Technical and strategic leadership for AI/ML teams",
+      "achievements": [
+        "Led teams of 300+ developers across multiple projects",
+        "Scaled teams from 50 to 250 members in under a week",
+        "Strategic client communications with Meta, OpenAI, Google"
+      ]
+    }
+  ]
+}
