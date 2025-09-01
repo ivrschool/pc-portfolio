@@ -25,18 +25,18 @@ const Navigation = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           <Link href="/" className="flex-shrink-0" data-testid="link-home-logo">
-            <h1 className="text-xl font-bold text-primary">Pankaj Kumar</h1>
+            <h1 className="text-lg lg:text-xl font-bold text-primary">Pankaj Kumar</h1>
             <p className="text-xs text-muted-foreground">AI Delivery Manager</p>
           </Link>
           
           {/* Desktop Navigation */}
           <div className="hidden md:block">
-            <div className="ml-10 flex items-baseline space-x-8">
+            <div className="ml-4 lg:ml-10 flex items-baseline space-x-2 lg:space-x-6 xl:space-x-8">
               {navigationItems.map((item) => (
                 <Link 
                   key={item.href}
                   href={item.href}
-                  className={`nav-link px-3 py-2 rounded-md text-sm font-medium transition-all ${
+                  className={`nav-link px-2 lg:px-3 py-2 rounded-md text-xs lg:text-sm font-medium transition-all ${
                     location === item.href
                       ? "text-primary bg-primary/10"
                       : "text-muted-foreground hover:text-primary"
