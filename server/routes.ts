@@ -363,6 +363,85 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Medium articles endpoint
+  app.get("/api/medium/articles", async (req, res) => {
+    try {
+      // Fetch Medium RSS feed
+      const response = await fetch("https://medium.com/feed/@pankaj");
+      if (!response.ok) {
+        throw new Error("Failed to fetch Medium RSS feed");
+      }
+      
+      const rssText = await response.text();
+      
+      // Parse RSS XML - simplified parsing for common Medium RSS structure
+      const articles = [];
+      const itemMatches = rssText.match(/<item>(.*?)<\/item>/gs) || [];
+      
+      for (let i = 0; i < Math.min(itemMatches.length, 10); i++) {
+        const item = itemMatches[i];
+        
+        // Extract title
+        const titleMatch = item.match(/<title><!\[CDATA\[(.*?)\]\]><\/title>/);
+        const title = titleMatch ? titleMatch[1] : '';
+        
+        // Extract link
+        const linkMatch = item.match(/<link>(.*?)<\/link>/);
+        const link = linkMatch ? linkMatch[1] : '';
+        
+        // Extract publication date
+        const pubDateMatch = item.match(/<pubDate>(.*?)<\/pubDate>/);
+        const pubDate = pubDateMatch ? pubDateMatch[1] : '';
+        
+        // Extract description/content
+        const descMatch = item.match(/<description><!\[CDATA\[(.*?)\]\]><\/description>/);
+        let description = descMatch ? descMatch[1] : '';
+        
+        // Extract thumbnail from description HTML
+        let thumbnail = '';
+        const imgMatch = description.match(/<img[^>]+src="([^">]+)"/);
+        if (imgMatch) {
+          thumbnail = imgMatch[1];
+        }
+        
+        // Clean description text
+        description = description.replace(/<[^>]*>/g, '').substring(0, 200) + '...';
+        
+        // Extract categories
+        const categoryMatches = item.match(/<category><!\[CDATA\[(.*?)\]\]><\/category>/g) || [];
+        const categories = categoryMatches.map(cat => {
+          const match = cat.match(/<category><!\[CDATA\[(.*?)\]\]><\/category>/);
+          return match ? match[1] : '';
+        }).filter(Boolean);
+        
+        // Extract GUID
+        const guidMatch = item.match(/<guid[^>]*>(.*?)<\/guid>/);
+        const guid = guidMatch ? guidMatch[1] : '';
+        
+        if (title && link) {
+          articles.push({
+            title,
+            link,
+            pubDate,
+            description,
+            thumbnail,
+            categories,
+            author: "Pankaj Kumar",
+            guid
+          });
+        }
+      }
+      
+      res.json(articles);
+    } catch (error) {
+      console.error("Error fetching Medium articles:", error);
+      res.status(500).json({ 
+        error: "Failed to fetch Medium articles",
+        details: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
   // Health check
   app.get("/api/health", (req, res) => {
     res.json({ status: "healthy", timestamp: new Date().toISOString() });

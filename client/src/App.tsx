@@ -14,6 +14,7 @@ import NonTechnical from "./pages/non-technical";
 import Beliefs from "./pages/beliefs";
 import AboutMe from "./pages/about-me";
 import ContactMe from "./pages/contact-me";
+import IWrite from "@/pages/i-write";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -29,6 +30,7 @@ function Router() {
           <Route path="/non-technical" component={NonTechnical} />
           <Route path="/beliefs" component={Beliefs} />
           <Route path="/about-me" component={AboutMe} />
+          <Route path="/i-write" component={IWrite} />
           <Route path="/contact-me" component={ContactMe} />
           <Route component={NotFound} />
         </Switch>
