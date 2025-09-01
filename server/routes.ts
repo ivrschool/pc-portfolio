@@ -125,6 +125,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Portfolio data endpoints for testing database integration
+  app.get("/api/portfolio/personal", async (req, res) => {
+    try {
+      const personalInfo = await storage.getPersonalInfo();
+      res.json(personalInfo || { message: "No personal info found" });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch personal info" });
+    }
+  });
+
+  app.get("/api/portfolio/experience", async (req, res) => {
+    try {
+      const experience = await storage.getExperience();
+      res.json(experience);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch experience" });
+    }
+  });
+
+  app.get("/api/portfolio/services", async (req, res) => {
+    try {
+      const services = await storage.getServices();
+      res.json(services);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch services" });
+    }
+  });
+
+  app.get("/api/portfolio/skills", async (req, res) => {
+    try {
+      const skillCategories = await storage.getSkillCategories();
+      res.json(skillCategories);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch skills" });
+    }
+  });
+
   // Health check
   app.get("/api/health", (req, res) => {
     res.json({ status: "healthy", timestamp: new Date().toISOString() });
